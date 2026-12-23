@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LungCare AI · Doctors</title>
+<link rel="icon" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#6674b4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v12m0 0-5 4m5-4 5 4M12 9C6 11 3 19 3 25c0 5 9 3 9-2V9Zm8 0c6 2 9 10 9 16 0 5-9 3-9-2V9Z"/></svg>
+    <span>LungCare AI · Doctors</span>
+  </div>
+  <p id="who"></p>
+  <button class="ghost" id="accountsBtn" hidden>Doctor accounts</button>
+  <button class="ghost" id="logout" hidden>Sign out</button>
+</header>
+
+<main>
+<section id="setup" class="card login" hidden>
+  <h2>Create the first doctor account</h2>
+  <p class="mut">There are no doctor accounts yet. This first account is an admin: it can add the other doctors.
+    It can only be made on the computer that runs the app.</p>
+  <form id="setupForm">
+    <label>Your name, as users will see it<input id="sName" placeholder="Dr. Sara Ali" required></label>
+    <label>Username<input id="sUser" autocomplete="username" required></label>
+    <label>Password (at least 8 characters)<input id="sPass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="primary" type="submit">Create account</button>
+  </form>
+  <p id="setupMsg" class="mut" role="alert"></p>
+</section>
+
+<section id="login" class="card login" hidden>
+  <h2>Doctor sign in</h2>
+  <p class="mut">Only doctors with an account can answer users' questions.</p>
+  <form id="loginForm">
+    <label>Username<input id="user" autocomplete="username" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+  <p id="loginMsg" class="mut" role="alert"></p>
+</section>
+
+<section id="accounts" class="docwrap" hidden>
+  <div class="card">
+    <h2>Add a doctor account</h2>
+    <form id="addForm">
+      <label>Name, as users will see it<input id="aName" placeholder="Dr. Omar Hassan" required></label>
+      <label>Username<input id="aUser" autocomplete="off" required></label>
+      <label>Password (at least 8 characters)<input id="aPass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="check"><input type="checkbox" id="aAdmin"> Can add and disable doctor accounts (admin)</label>
+      <button class="primary" type="submit">Add doctor</button>
+    </form>
+    <p id="addMsg" class="mut" role="alert"></p>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Doctor accounts</h2><button class="ghost" id="backBtn">Back to chats</button></div>
+    <p class="mut">Give each doctor their username and password yourself. A disabled doctor is signed out and cannot sign in.</p>
+    <div id="doctorList"></div>
+  </div>
+</section>
+
+<section id="desk" class="docwrap" hidden>
+  <div class="card">
+    <div class="head"><h2>Chats</h2><span class="mut" id="waiting"></span></div>
+    <div id="chats"><p class="mut">No chats yet.</p></div>
+  </div>
+  <div class="card chatbox">
+    <div id="pick"><h2>Choose a chat</h2><p class="mut">Chats waiting for a reply are at the top. Users are anonymous; they may share their X-ray result.</p></div>
+    <div id="chatlive" hidden>
+      <div class="head"><h2 id="chatTitle"></h2><button class="ghost" id="close">Close chat</button></div>
+      <div id="thread" aria-live="polite"></div>
+      <div class="compose">
+        <textarea id="reply" maxlength="2000" rows="3" placeholder="Write your answer" aria-label="Answer"></textarea>
+        <div class="row"><button class="primary" id="send">Send answer</button></div>
+      </div>
+    </div>
+    <p id="chatmsg" role="alert"></p>
+  </div>
+</section>
+</main>
+<script src="/static/doctor.js"></script>
+</body>
+</html>

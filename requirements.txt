@@ -1,0 +1,15 @@
+# Web app + pipeline
+# Use the same TensorFlow/Keras version that trained the models (the notebooks print it).
+tensorflow-cpu==2.21.0
+fastapi
+uvicorn
+python-multipart
+numpy
+pillow
+opencv-python-headless
+requests
+
+
+# Tests
+pytest
+httpx

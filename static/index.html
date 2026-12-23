@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LungCare AI</title>
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#6674b4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<section id="home">
+  <div class="homebar">
+    <div class="homelinks">
+      <button class="guidebtn" data-guide>ⓘ App Guide <i>›</i></button>
+      <a class="guidebtn" href="/doctor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg> Doctor account <i>›</i></a>
+    </div>
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v12m0 0-5 4m5-4 5 4M12 9C6 11 3 19 3 25c0 5 9 3 9-2V9Zm8 0c6 2 9 10 9 16 0 5-9 3-9-2V9Z"/></svg> <span>LungCare AI</span></div>
+  </div>
+  <div class="hero">
+    <h1>Every breath<em>matters</em></h1>
+    <p>You’re not alone, we want to help you</p>
+    <div class="choices">
+      <button class="choice" id="start">Pneumonia <i>›</i></button>
+      <button class="choice soon" disabled>Lung cancer <small>coming soon</small></button>
+    </div>
+  </div>
+</section>
+
+<div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+  <div class="box left">
+    <h2 id="guideTitle">App Guide</h2>
+    <ol>
+      <li><b>Add an X-ray.</b> Use a front-view chest X-ray (JPG or PNG). Fill in the name, age and sex only if you want them in the report.</li>
+      <li><b>Press Check X-ray.</b> It takes a few seconds.</li>
+      <li><b>Read the result.</b> You see Pneumonia or Normal and how sure the computer is.</li>
+      <li><b>Look at the heatmap.</b> Red and yellow mark the parts that looked most like pneumonia. A Normal result has little or no colour.</li>
+      <li><b>Read the report.</b> The AI Screening Report under the result explains what was found and what to do next. You can download it.</li>
+      <li><b>Find a hospital.</b> The Hospitals tab shows places near you, with directions.</li>
+      <li><b>Ask a real doctor.</b> The computer can make mistakes. In the Ask a doctor tab you can chat with a real doctor about your result, without giving your name.</li>
+    </ol>
+    <p class="mut">LungCare AI is a support tool. It can make mistakes and never replaces a doctor. In an emergency, call your local emergency number.</p>
+    <button class="primary" id="guideClose">Got it</button>
+  </div>
+</div>
+
+<div id="nolungs" class="modal" role="dialog" aria-modal="true" aria-labelledby="nolungsTitle" hidden>
+  <div class="box">
+    <h2 id="nolungsTitle">We cannot read this X-ray</h2>
+    <p id="nolungsText"></p>
+    <button class="primary" id="nolungsDoctor">Ask a doctor</button>
+    <button class="ghost dark" id="nolungsClose">Close</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v12m0 0-5 4m5-4 5 4M12 9C6 11 3 19 3 25c0 5 9 3 9-2V9Zm8 0c6 2 9 10 9 16 0 5-9 3-9-2V9Z"/></svg>
+    <span>LungCare AI</span>
+  </div>
+  <button class="ghost homebtn" id="homeBtn" title="Back to the first page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+  <nav>
+    <button class="on" data-tab="analysis">Analysis</button>
+    <button data-tab="hospitals">Hospitals</button>
+    <button data-tab="askdoc" id="askTab">Ask a doctor</button>
+    <button data-tab="about">About</button>
+  </nav>
+  <p>Educational support tool, not a diagnosis</p>
+  <button class="guidebtn" data-guide>ⓘ App Guide <i>›</i></button>
+</header>
+
+<main>
+<section id="analysis" class="tab on">
+  <div class="card patient">
+    <label>Name (optional)<input id="name" autocomplete="off"></label>
+    <label>Age<input id="age" type="number" min="0" max="120" placeholder="—"></label>
+    <label>Sex<select id="sex"><option>Prefer not to say</option><option>Female</option><option>Male</option></select></label>
+    <label class="ghost">Add X-ray<input id="file" type="file" accept="image/*" hidden></label>
+    <button class="primary" id="go" disabled>Check X-ray</button>
+    <p id="msg" role="alert"></p>
+  </div>
+
+  <div class="dash">
+    <div class="col">
+      <div class="verdict" id="verdict" aria-live="polite">
+        <p class="small">Your result</p>
+        <h1 id="label">No X-ray yet</h1>
+        <div id="result" hidden>
+          <p class="score">Confidence <b id="score"></b></p>
+          <div class="track"><i id="bar"></i></div>
+          <p class="small">How sure the computer is. It can still be wrong.</p>
+        </div>
+        <p class="small" id="hint">Add an X-ray, then press Check X-ray.</p>
+        <div id="warnings"></div>
+        <button class="ghost dark" id="force" hidden>Check it anyway</button>
+      </div>
+      <div class="card insights">
+        <h2>AI Screening Report</h2>
+        <p class="small">Findings and recommended next steps for this X-ray</p>
+        <div id="insights" class="mut">The report appears here with the result.</div>
+        <button class="ghost" id="dl" hidden>Download report</button>
+        <button class="primary" id="toHosp">Find a hospital near you</button>
+        <button class="ghost" id="toDoctor">Ask a real doctor about this</button>
+      </div>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <div class="modes" id="modes" hidden>
+        <button class="on" data-mode="original">X-ray</button>
+        <button data-mode="heatmap">Heatmap</button>
+      </div>
+      <div class="film">
+        <img id="img" alt="Chest X-ray" hidden>
+        <div id="empty">
+          <strong>Drop a chest X-ray here</strong>
+          <span>Front view, JPG or PNG</span>
+        </div>
+      </div>
+      <p class="mut" id="caption"></p>
+      <div class="legend" id="legend" hidden><span>Low suspicion</span><i></i><span>High suspicion</span></div>
+    </div>
+
+  </div>
+
+  <div class="card scans" id="scans" hidden>
+    <h2>Earlier X-rays in this visit</h2>
+    <div id="history"></div>
+  </div>
+</section>
+
+<section id="hospitals" class="tab">
+  <div class="hosp">
+    <div class="card">
+      <h2>Search area</h2>
+      <label>Place<span class="row"><input id="q" placeholder="Cairo, Egypt"><button class="ghost" id="sq">Go</button></span></label>
+      <button class="ghost" id="gps">Use my location</button>
+      <label>Radius: <b id="radv"></b><input id="rad" type="range" min="1" max="50" value="10"></label>
+      <label>Unit<select id="unit"><option value="km">Kilometres</option><option value="mi">Miles</option></select></label>
+      <button class="primary" id="find">Find hospitals</button>
+      <a class="ghost" id="gmaps" target="_blank" rel="noopener">Open in Google Maps</a>
+      <p class="mut">Or click the map to move the search point. In an emergency, call your local emergency number.</p>
+    </div>
+    <div class="mapbox">
+      <div id="map" aria-label="Hospital map"></div>
+      <div id="google" hidden><iframe id="gframe" title="Google Maps: nearby hospitals" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <button class="primary" id="gclose">Back to my map</button></div>
+    </div>
+    <div class="card results">
+      <div class="head"><h2 id="count">Hospitals</h2><button class="ghost" id="csv" disabled>Export CSV</button></div>
+      <div id="list"><p class="mut">Choose a point, then press Find hospitals.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="askdoc" class="tab">
+  <div class="chatwrap">
+    <div class="card chatinfo">
+      <h2>Talk to a real doctor</h2>
+      <p>The computer can make mistakes. If you have questions or worries about your result, ask a real doctor here. You do not need to give your name.</p>
+      <ul class="mut">
+        <li>Only doctors with an account can sign in and answer.</li>
+        <li>A reply can take some time. You can close this page and come back later; your chat is kept.</li>
+        <li>Do not write your full name, phone number or address.</li>
+      </ul>
+      <p class="urgent"><b>In an emergency, call your local emergency number.</b> Do not wait for a reply here.</p>
+      <div id="codebox" hidden>
+        <h2>Your chat code</h2>
+        <p class="mut">This browser remembers your chat. To open it on another device, copy this code. Keep it private: anyone with it can read your chat.</p>
+        <span class="row"><input id="mycode" readonly aria-label="Your chat code"><button class="ghost" id="copycode">Copy</button></span>
+        <button class="ghost" id="forget">Forget this chat on this device</button>
+      </div>
+      <div id="opencode">
+        <h2>Already have a chat?</h2>
+        <label>Chat code<span class="row"><input id="codein" autocomplete="off"><button class="ghost" id="usecode">Open</button></span></label>
+      </div>
+      <p class="mut doclink">Are you a doctor? <a href="/doctor" target="_blank" rel="noopener">Sign in or create a doctor account</a></p>
+    </div>
+    <div class="card chatbox">
+      <div id="chatstart">
+        <h2>Start a chat</h2>
+        <label class="check"><input type="checkbox" id="sharefirst"> <span id="sharelabel">Share my latest X-ray result with the doctor</span></label>
+        <label>Your question<textarea id="firstmsg" maxlength="2000" rows="5" placeholder="For example: my result says pneumonia, what should I do next?"></textarea></label>
+        <button class="primary" id="startchat">Send to a doctor</button>
+      </div>
+      <div id="chatlive" hidden>
+        <div class="head"><h2>Your chat with a doctor</h2><span id="chatstatus" class="tag"></span></div>
+        <div id="thread" aria-live="polite"></div>
+        <div class="compose">
+          <textarea id="chattext" maxlength="2000" rows="3" placeholder="Write a message" aria-label="Message"></textarea>
+          <div class="row"><button class="ghost" id="sharenow">Share my latest result</button><button class="primary" id="send">Send</button></div>
+        </div>
+      </div>
+      <p id="chatmsg" role="alert"></p>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="tab">
+  <div class="card about">
+    <h2>Behind every X-ray is a person, a family, and a story that matters.</h2>
+    <p>Our project was created with one simple belief: Technology should make healthcare more accessible, understandable, and supportive for everyone.</p>
+    <p>AI-powered platform that uses deep learning to analyze chest X-ray images for signs of pneumonia, generate easy-to-understand medical reports, and help users find nearby hospitals when they need further medical attention.</p>
+    <p>But our purpose goes beyond detecting patterns in an image. We want to help bridge the gap between receiving a result and knowing where to turn next.</p>
+    <p>Most importantly, this platform is a support tool, not a decision-making tool. It is designed to assist healthcare professionals by providing additional insights and information, not to replace their expertise.</p>
+  </div>
+  <div class="card about results-card">
+    <h2>How well does it work?</h2>
+    <div id="perf" class="mut">Loading…</div>
+  </div>
+</section>
+</main>
+
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
