@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: lungcare-ai
+    runtime: python
+    repo: https://github.com/kerminaa/graduation-project
+    branch: main
+    plan: standard
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
